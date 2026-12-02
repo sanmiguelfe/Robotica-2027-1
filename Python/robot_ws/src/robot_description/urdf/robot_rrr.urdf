@@ -1,0 +1,93 @@
+<robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    Robot RRR: tres articulaciones de revolución y eslabones móviles de 0.3 m.
+    Modelo visual y cinemático; no incluye elementos de colisión ni inercia.
+    Las longitudes se expresan en metros y los ángulos en radianes.
+  -->
+
+  <!-- Base de referencia: caja de 0.5 x 0.5 x 0.1 m.
+       El centro visual baja 0.05 m para situar su cara superior en z = 0. -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.5 0.5 0.1"/>
+      </geometry>
+      <origin xyz="0 0 -0.05"/>
+      <material name="black">
+        <color rgba="0 0 0 0.5"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- Eslabones móviles: shoulder_link, arm_link y forearm_link.
+       Cada caja mide 0.3 x 0.05 x 0.05 m; su centro visual se desplaza
+       0.15 m en x para que el eslabón se extienda desde su origen hasta x = 0.3.
+       Los colores cian, magenta y amarillo permiten distinguirlos en RViz. -->
+  <link name="shoulder_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="cyan">
+        <color rgba="0 1 1 1"/>
+      </material>
+    </visual>
+  </link>
+  <link name="arm_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="magenta">
+        <color rgba="1 0 1 1"/>
+      </material>
+    </visual>
+  </link>
+  <link name="forearm_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0.15 0 0"/>
+      <material name="yellow">
+        <color rgba="1 1 0 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <!-- Articulaciones: cada una conecta un eslabón padre con uno hijo
+       y gira alrededor del eje z de su propio marco articular.
+       Límites declarados: posición de -3.14 a 3.14 rad, par de 10 N·m
+       y velocidad de 10 rad/s. -->
+
+  <!-- Hombro: conecta la base con el primer eslabón.
+       El giro fijo de 1.57 rad en roll orienta el movimiento
+       aproximadamente en el plano XZ de la base. -->
+  <joint name="shoulder_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="shoulder_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin rpy="1.57 0 0" xyz="0 0 0"/>
+  </joint>
+  <!-- Brazo: su origen se coloca a 0.3 m en x respecto a shoulder_link,
+       en el extremo del primer eslabón. -->
+  <joint name="arm_joint" type="revolute">
+    <parent link="shoulder_link"/>
+    <child link="arm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin xyz="0.3 0 0" rpy="0 0 0"/>
+  </joint>
+  <!-- Antebrazo: su origen se coloca a 0.3 m en x respecto a arm_link,
+       en el extremo del segundo eslabón. -->
+  <joint name="forearm_joint" type="revolute">
+    <parent link="arm_link"/>
+    <child link="forearm_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin xyz="0.3 0 0"/>
+  </joint>
+</robot>

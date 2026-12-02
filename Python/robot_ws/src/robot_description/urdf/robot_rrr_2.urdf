@@ -1,0 +1,70 @@
+<robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Robot RRR descrito con macros Xacro para reutilizar eslabones y juntas.
+       Aunque la extensión es .urdf, se debe procesar con Xacro antes de usarlo.
+       Las longitudes se expresan en metros y los ángulos en radianes. -->
+
+  <!-- Propiedades: length y width están declaradas, pero las llamadas de este
+       archivo utilizan dimensiones numéricas y no referencian esas propiedades. -->
+  <xacro:property name="length" value="0.3"/>
+  <xacro:property name="width" value="0.05"/>
+
+  <!-- Materiales compartidos: negro para la base y cian, magenta y amarillo
+       para los eslabones. El componente alfa vale 1: todos son opacos. -->
+  <material name="black">
+    <color rgba="0 0 0 1"/>
+  </material>
+  <material name="cyan">
+    <color rgba="0 1 1 1"/>
+  </material>
+  <material name="magenta">
+    <color rgba="1 0 1 1"/>
+  </material>
+  <material name="yellow">
+    <color rgba="1 1 0 1"/>
+  </material>
+
+  <!-- Macro de eslabón con caja: recibe nombre, dimensiones, origen visual
+       y material. Los parámetros con := tienen valores predeterminados.
+       El origen visual coloca la caja respecto al marco del eslabón. -->
+  <xacro:macro name="link_macro" params="name box:='0 0 0' xyz:='0 0 0' rpy:='0 0 0' material:='black'">
+    <link name="${name}">
+    <visual>
+      <geometry>
+        <box size="${box}"/>
+      </geometry>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <material name="${material}"/>
+    </visual>
+  </link>
+  </xacro:macro>
+
+  <!-- Macro de articulación: conecta los eslabones padre e hijo y define
+       el origen del marco articular respecto al padre. El giro es sobre z local.
+       Para las juntas revolute usadas aquí se declaran límites de posición
+       de -3.14 a 3.14 rad, par de 10 N·m y velocidad de 10 rad/s. -->
+  <xacro:macro name="joint_macro" params="name type parent child rpy xyz">
+  <joint name="${name}" type="${type}">
+    <parent link="${parent}"/>
+    <child link="${child}"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
+    <origin rpy="${rpy}" xyz="${xyz}"/>
+  </joint>
+  </xacro:macro>
+
+  <!-- Instanciación de eslabones: base de 0.5 x 0.5 x 0.1 m y tres cajas
+       de 0.3 x 0.05 x 0.05 m. El desplazamiento visual de 0.15 m en x
+       sitúa el origen de cada eslabón móvil en un extremo de su caja. -->
+  <xacro:link_macro name="base_link"      box="0.5 0.5 0.1"   xyz="0 0 -0.05" material="black"/>
+  <xacro:link_macro name="shoulder_link"  box="0.3 0.05 0.05" xyz="0.15 0 0"  material="cyan"/>
+  <xacro:link_macro name="arm_link"       box="0.3 0.05 0.05" xyz="0.15 0 0"  material="magenta"/>
+  <xacro:link_macro name="forearm_link"   box="0.3 0.05 0.05" xyz="0.15 0 0"  material="yellow"/>
+
+  <!-- Instanciación de tres articulaciones de revolución en cadena.
+       El roll inicial de 1.57 rad orienta el movimiento aproximadamente
+       en el plano XZ; los orígenes siguientes avanzan 0.3 m en x del padre. -->
+  <xacro:joint_macro name="shoulder_joint"  type="revolute" parent="base_link"      child="shoulder_link" rpy="1.57 0 0"  xyz="0 0 0"/>
+  <xacro:joint_macro name="arm_joint"       type="revolute" parent="shoulder_link"  child="arm_link"      rpy="0 0 0"     xyz="0.3 0 0"/>
+  <xacro:joint_macro name="forearm_joint"   type="revolute" parent="arm_link"       child="forearm_link"  rpy="0 0 0"     xyz="0.3 0 0"/>
+
+</robot>
